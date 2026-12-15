@@ -1,0 +1,28 @@
+# Build directories
+build/
+build-*/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Compiled files
+*.o
+*.a
+*.so
+*.out
+
+# Qt generated files
+*.qmlc
+*.jsc
+*.user
+
+# Logs
+*.log
+
+# IDE temporary files
+.vscode/
+.idea/
