@@ -1,0 +1,14 @@
+{
+  "bind_address": "0.0.0.0",
+  "camera_port": 5004,
+  "gps_port": 5005,
+  "sensor_ip": "127.0.0.1",
+  "motor_command_port": 5006,
+  "motor_ack_port": 5007,
+  "camera_timeout_ms": 2000,
+  "gps_stale_ms": 5000,
+  "motor_ack_timeout_ms": 1000,
+  "motor_commands_enabled": true,
+  "motor_simulation_mode": true,
+  "log_level": "info"
+}

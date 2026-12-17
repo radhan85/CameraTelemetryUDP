@@ -1,0 +1,15 @@
+{
+  "receiver_ip": "127.0.0.1",
+  "camera_port": 5004,
+  "gps_port": 5005,
+  "motor_command_port": 5006,
+  "motor_ack_port": 5007,
+  "camera_device": "/dev/video2",
+  "width": 640,
+  "height": 480,
+  "fps": 30,
+  "gps_serial_port": "",
+  "gps_baud": 9600,
+  "gps_simulated": true,
+  "log_level": "info"
+}
