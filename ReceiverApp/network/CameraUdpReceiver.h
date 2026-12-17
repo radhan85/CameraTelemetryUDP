@@ -13,6 +13,9 @@ class CameraUdpReceiver : public QObject {
 public:
     explicit CameraUdpReceiver(const ReceiverConfig &config, QObject *parent = nullptr);
     bool start(QString &error);
+    void stop();
+    void setPaused(bool paused);
+    quint16 localPort() const { return socket_.localPort(); }
 
 signals:
     void frameReceived(const QImage &image, quint32 frameId, quint16 packetCount);
@@ -22,6 +25,7 @@ signals:
 private slots:
     void readPendingDatagrams();
     void refreshStatus();
+    void discardPendingDatagrams();
 
 private:
     ReceiverConfig config_;
@@ -32,4 +36,5 @@ private:
     quint64 invalidPackets_ = 0;
     quint32 lastFrameId_ = 0;
     quint16 lastChunkCount_ = 0;
+    bool paused_ = false;
 };

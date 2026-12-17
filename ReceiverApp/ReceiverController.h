@@ -18,6 +18,8 @@ class ReceiverController : public QObject {
     Q_PROPERTY(QString cameraSource READ cameraSource NOTIFY cameraImageChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
     Q_PROPERTY(bool motorCommandsEnabled READ motorCommandsEnabled CONSTANT)
+    Q_PROPERTY(bool cameraRunning READ cameraRunning NOTIFY cameraControlsChanged)
+    Q_PROPERTY(bool cameraPaused READ cameraPaused NOTIFY cameraControlsChanged)
 public:
     explicit ReceiverController(const ReceiverConfig &config, QObject *parent = nullptr);
     bool start(QString &error);
@@ -29,6 +31,11 @@ public:
     QString cameraSource() const { return QStringLiteral("image://camera/live?%1").arg(cameraRevision_); }
     QString lastError() const { return lastError_; }
     bool motorCommandsEnabled() const { return motor_.commandsEnabled(); }
+    bool cameraRunning() const { return cameraRunning_; }
+    bool cameraPaused() const { return cameraPaused_; }
+    Q_INVOKABLE void startCamera();
+    Q_INVOKABLE void stopCamera();
+    Q_INVOKABLE void toggleCameraPause();
     QImage cameraImage() const { return cameraImage_; }
     Q_INVOKABLE bool requestMotorCommand(int direction, int rpm) { return motor_.sendCommand(direction, rpm); }
 
@@ -39,6 +46,7 @@ signals:
     void motorStatusChanged();
     void lastAckChanged();
     void cameraImageChanged();
+    void cameraControlsChanged();
     void lastErrorChanged();
     void errorOccurred(const QString &error);
 
@@ -53,4 +61,6 @@ private:
     QString gpsDetails_ = QStringLiteral("No GPS telemetry received");
     QString lastError_ = QStringLiteral("No errors");
     quint64 cameraRevision_ = 0;
+    bool cameraRunning_ = false;
+    bool cameraPaused_ = false;
 };

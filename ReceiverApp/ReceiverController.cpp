@@ -39,7 +39,42 @@ ReceiverController::ReceiverController(const ReceiverConfig &config, QObject *pa
 bool ReceiverController::start(QString &error)
 {
     if (!camera_.start(error)) return false;
+    cameraRunning_ = true;
     if (!gps_.start(error)) return false;
     if (!motor_.start(error)) return false;
     return true;
+}
+
+void ReceiverController::startCamera()
+{
+    QString error;
+    if (!camera_.start(error)) {
+        lastError_ = error;
+        emit lastErrorChanged();
+        emit errorOccurred(error);
+        return;
+    }
+    cameraRunning_ = true;
+    cameraPaused_ = false;
+    camera_.setPaused(false);
+    emit cameraControlsChanged();
+}
+
+void ReceiverController::stopCamera()
+{
+    camera_.stop();
+    cameraRunning_ = false;
+    cameraPaused_ = false;
+    cameraImage_ = {};
+    ++cameraRevision_;
+    emit cameraImageChanged();
+    emit cameraControlsChanged();
+}
+
+void ReceiverController::toggleCameraPause()
+{
+    if (!cameraRunning_) return;
+    cameraPaused_ = !cameraPaused_;
+    camera_.setPaused(cameraPaused_);
+    emit cameraControlsChanged();
 }

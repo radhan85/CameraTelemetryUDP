@@ -14,6 +14,8 @@ CameraUdpReceiver::CameraUdpReceiver(const ReceiverConfig &config, QObject *pare
 
 bool CameraUdpReceiver::start(QString &error)
 {
+    if (socket_.state() == QAbstractSocket::BoundState)
+        return true;
     QHostAddress address(config_.bindAddress);
     if (!socket_.bind(address, config_.cameraPort)) {
         error = QStringLiteral("Camera UDP bind %1:%2 failed: %3")
@@ -25,8 +27,50 @@ bool CameraUdpReceiver::start(QString &error)
     return true;
 }
 
+void CameraUdpReceiver::stop()
+{
+    socket_.close();
+    paused_ = false;
+    reassembler_ = Protocol::JpegFrameReassembler(std::chrono::milliseconds(config_.cameraTimeoutMs));
+    lastFrameAtMs_ = -1;
+    emit statusChanged(QStringLiteral("Stopped"));
+}
+
+void CameraUdpReceiver::setPaused(bool paused)
+{
+    if (paused_ == paused)
+        return;
+    if (!paused)
+        discardPendingDatagrams();
+    paused_ = paused;
+    if (paused_) {
+        reassembler_ = Protocol::JpegFrameReassembler(std::chrono::milliseconds(config_.cameraTimeoutMs));
+        discardPendingDatagrams();
+    } else {
+        // Frames received during pause are intentionally discarded. Start the
+        // resumed stream with a clean reassembly state as well.
+        reassembler_ = Protocol::JpegFrameReassembler(std::chrono::milliseconds(config_.cameraTimeoutMs));
+    }
+    refreshStatus();
+}
+
+void CameraUdpReceiver::discardPendingDatagrams()
+{
+    while (socket_.hasPendingDatagrams()) {
+        const qint64 size = socket_.pendingDatagramSize();
+        if (size < 0) break;
+        QByteArray datagram;
+        datagram.resize(qsizetype(size));
+        socket_.readDatagram(datagram.data(), datagram.size());
+    }
+}
+
 void CameraUdpReceiver::readPendingDatagrams()
 {
+    if (paused_) {
+        discardPendingDatagrams();
+        return;
+    }
     char buffer[Protocol::MAX_UDP_PACKET_SIZE];
     while (socket_.hasPendingDatagrams()) {
         const qint64 pendingSize = socket_.pendingDatagramSize();
@@ -73,6 +117,14 @@ void CameraUdpReceiver::readPendingDatagrams()
 
 void CameraUdpReceiver::refreshStatus()
 {
+    if (paused_) {
+        emit statusChanged(QStringLiteral("Paused · waiting for resume"));
+        return;
+    }
+    if (socket_.state() != QAbstractSocket::BoundState) {
+        emit statusChanged(QStringLiteral("Stopped"));
+        return;
+    }
     reassembler_.cleanup();
     if (lastFrameAtMs_ < 0) {
         emit statusChanged(QStringLiteral("Listening · waiting for valid frames · rejected %1 packets")

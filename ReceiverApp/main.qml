@@ -31,7 +31,14 @@ ApplicationWindow {
             radius: 8; color: "#1a2531"; border.color: "#2c3d4d"
             Column {
                 anchors.fill: parent; anchors.margins: 14; spacing: 10
-                Label { text: "LIVE CAMERA"; color: "#cbd8e4"; font.bold: true; font.pixelSize: 14 }
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    Label { text: "LIVE CAMERA"; color: "#cbd8e4"; font.bold: true; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter }
+                    Button { text: "Start"; enabled: !receiver.cameraRunning; onClicked: receiver.startCamera() }
+                    Button { text: receiver.cameraPaused ? "Resume" : "Pause"; enabled: receiver.cameraRunning; onClicked: receiver.toggleCameraPause() }
+                    Button { text: "Stop"; enabled: receiver.cameraRunning; onClicked: receiver.stopCamera() }
+                }
                 Image {
                     width: parent.width; height: parent.height - 78
                     fillMode: Image.PreserveAspectFit

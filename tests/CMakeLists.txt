@@ -23,3 +23,12 @@ add_executable(ReceiverConfigTest ../ReceiverApp/ReceiverConfig.cpp ../ReceiverA
 target_include_directories(ReceiverConfigTest PRIVATE ../ReceiverApp)
 target_link_libraries(ReceiverConfigTest PRIVATE Qt6::Core Qt6::Network)
 add_test(NAME ReceiverConfigTest COMMAND ReceiverConfigTest)
+
+add_executable(CameraUdpReceiverControlTest
+    ../ReceiverApp/network/CameraUdpReceiver.cpp
+    ../ReceiverApp/network/CameraUdpReceiver.h
+    SharedTests/CameraUdpReceiverControlTest.cpp
+)
+target_include_directories(CameraUdpReceiverControlTest PRIVATE ../ReceiverApp ../Shared/include)
+target_link_libraries(CameraUdpReceiverControlTest PRIVATE Qt6::Core Qt6::Network Qt6::Gui SharedProtocol)
+add_test(NAME CameraUdpReceiverControlTest COMMAND CameraUdpReceiverControlTest)
